@@ -23,8 +23,8 @@ import pickle
 import numpy as np
 
 # Настройка путей
-DATA_PATH = r"D:\docker_project\data.csv"
-MODEL_SAVE_PATH = r"D:\docker_project\finbert_finetuned"
+DATA_PATH = r"D:\finbert_part\data.csv"
+MODEL_SAVE_PATH = r"D:\finbert_part\finbert_finetuned"
 MLFLOW_EXPERIMENT_NAME = "finbert_emotion_classification"
 
 # Проверка и загрузка данных
