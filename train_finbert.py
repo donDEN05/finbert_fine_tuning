@@ -22,10 +22,12 @@ from datetime import datetime
 import pickle
 import numpy as np
 
-# Настройка путей
-DATA_PATH = r"D:\finbert_part\data.csv"
-MODEL_SAVE_PATH = r"D:\finbert_part\finbert_finetuned"
+# Настройка путей (используем относительные пути для кроссплатформенности)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "data.csv")
+MODEL_SAVE_PATH = os.path.join(BASE_DIR, "finbert_finetuned")
 MLFLOW_EXPERIMENT_NAME = "finbert_emotion_classification"
+MLFLOW_TRACKING_URI = os.path.join(BASE_DIR, "mlruns")
 
 # Проверка и загрузка данных
 print("="*60)
@@ -211,17 +213,32 @@ print("\n" + "="*60)
 print("📈 НАСТРОЙКА MLFLOW")
 print("="*60)
 
+# Устанавливаем tracking URI для использования локальной директории
+# Используем правильный формат для всех платформ
+if os.name == 'nt':  # Windows
+    # На Windows используем формат file:///D:/path/to/mlruns (с заглавной буквой диска)
+    abs_path = os.path.abspath(MLFLOW_TRACKING_URI)
+    # Преобразуем путь: D:\path\to\mlruns -> D:/path/to/mlruns
+    uri_path = abs_path.replace('\\', '/')
+    # Убеждаемся, что буква диска заглавная
+    if len(uri_path) > 1 and uri_path[1] == ':':
+        uri_path = uri_path[0].upper() + uri_path[1:]
+    tracking_uri = f"file:///{uri_path}"
+else:  # Unix/Linux/Mac
+    tracking_uri = f"file://{os.path.abspath(MLFLOW_TRACKING_URI)}"
+mlflow.set_tracking_uri(tracking_uri)
 mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
 print(f"✅ Эксперимент MLFlow: {MLFLOW_EXPERIMENT_NAME}")
+print(f"✅ MLFlow tracking URI: {tracking_uri}")
 
 # Параметры обучения
 training_args = TrainingArguments(
     output_dir='./results',
-    num_train_epochs=5,
-    per_device_train_batch_size=32,
-    per_device_eval_batch_size=32,
+    num_train_epochs=3,
+    per_device_train_batch_size=128,
+    per_device_eval_batch_size=128,
     warmup_steps=500,
-    weight_decay=0.01,
+    weight_decay=0.02,
     logging_dir='./logs',
     logging_steps=5,  # Логирование каждые 10 батчей для детального отслеживания loss
                       # Для логирования каждого батча установите logging_steps=1

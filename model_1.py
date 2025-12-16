@@ -7,8 +7,12 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 
 
+# Настройка путей (используем относительные пути)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "data.csv")
+
 try:
-    data = pd.read_csv('D:\docker_project\data.csv')
+    data = pd.read_csv(DATA_PATH)
     print(f'✅ Датасет загружен')
     
     # Проверка наличия необходимых колонок

@@ -289,8 +289,10 @@ ax5.text(0.05, 0.95, methods_text, transform=ax5.transAxes,
          fontsize=9, verticalalignment='top', family='monospace',
          bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.3))
 
-# Сохранение
-output_path = r"D:\docker_project\model_visualization.png"
+# Сохранение (используем относительные пути)
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+output_path = os.path.join(BASE_DIR, "model_visualization.png")
 plt.savefig(output_path, dpi=300, bbox_inches='tight')
 print(f"✅ Визуализация сохранена: {output_path}")
 
